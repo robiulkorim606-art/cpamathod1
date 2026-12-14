@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="doc-title">Free Gift Cards — Choose Your Reward</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #e2e5de;
+      color: #1f2430;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================
+       ১. প্রথম পেজ (ইউজার ভিউ)
+    ========================================= */
+    #user-view {
+      position: relative;
+      min-height: 100vh;
+      padding: 45px 20px 70px;
+      background: #e2e5de;
+      transition: background 0.3s ease;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .user-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-box {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 42px;
+    }
+
+    .header-box h1 {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #1e1b2e, #8400ff, #4f46e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .header-box p {
+      font-size: 15px;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .cards-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 22px;
+    }
+
+    .gift-card {
+      position: relative;
+      height: 220px;
+      border-radius: 16px;
+      padding: 34px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .gift-card::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 10px;
+      background: var(--slot-bg, #e2e5de);
+      border-radius: 20px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.45);
+      z-index: 3;
+    }
+
+    .gift-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.65s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-12px) scale(1.05);
+      box-shadow: 0 20px 38px var(--card-glow, rgba(132, 0, 255, 0.38));
+      z-index: 10;
+    }
+
+    .gift-card:hover::after { left: 140%; }
+
+    .gift-card.clicked {
+      animation: cardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(1.05); }
+      45% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    .card-icon {
+      font-size: 54px;
+      margin-bottom: 12px;
+      transition: transform 0.3s ease;
+      z-index: 1;
+    }
+
+    .gift-card:hover .card-icon { transform: scale(1.15) rotate(-4deg); }
+
+    .card-custom-img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      transition: transform 0.3s ease;
+      z-index: 1;
+    }
+
+    .gift-card:hover .card-custom-img { transform: scale(1.12); }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      z-index: 1;
+      line-height: 1.2;
+    }
+
+    /* =========================================
+       ২. গর্জিয়াস ও অ্যাডভান্স পপ-আপ কার্ড
+    ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 18, 32, 0.72) 0%, rgba(5, 7, 14, 0.88) 100%);
+      backdrop-filter: blur(12px);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      min-height: 550px;
+      border-radius: 32px;
+      padding: 54px 28px 34px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55),
+        inset 0 -18px 40px rgba(0, 0, 0, 0.28);
+      transform: scale(0.7) translateY(40px) rotateX(12deg);
+      opacity: 0;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      overflow: hidden;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0) rotateX(0deg);
+      opacity: 1;
+    }
+
+    .modal-card::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 76px;
+      height: 14px;
+      background: rgba(0, 0, 0, 0.48);
+      border-radius: 20px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.75), 0 1px 1px rgba(255, 255, 255, 0.3);
+      z-index: 4;
+    }
+
+    .modal-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 220%;
+      height: 75%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 100%);
+      transform: rotate(-12deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .modal-aura {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      animation: auraPulse 4s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.6; }
+      50% { transform: translateX(-50%) scale(1.22); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.25);
+      color: inherit;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+      z-index: 6;
+    }
+    .modal-close:hover { background: rgba(0, 0, 0, 0.5); transform: rotate(90deg) scale(1.08); }
+
+    .stepper {
+      position: relative;
+      margin: 4px 6px 20px;
+      z-index: 2;
+    }
+
+    .step-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      opacity: 0.92;
+    }
+
+    .step-track {
+      position: relative;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      margin: 0 12px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .step-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.7), #ffffff);
+      border-radius: 10px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .step-dots {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .step-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      transition: all 0.35s ease;
+    }
+
+    .step-dot.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 16px #ffffff, 0 0 6px #ffffff;
+      transform: scale(1.25);
+    }
+
+    .modal-hero {
+      position: relative;
+      z-index: 2;
+      margin: 6px 0 14px;
+    }
+
+    .modal-visual-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 14px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.25),
+        inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      animation: floatLogo 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .modal-visual-wrap i { font-size: 58px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.22)); }
+    .modal-visual-wrap img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.22)); }
+
+    .modal-title {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .spinner-wrap {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 24px 16px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(6px);
+      z-index: 2;
+    }
+
+    .spinner-wrap i { font-size: 34px; }
+
+    .verify-box {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin: 10px 0 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2);
+      z-index: 2;
+      animation: popInBox 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popInBox {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .verify-text {
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      opacity: 0.96;
+    }
+
+    .verify-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: linear-gradient(180deg, #f4ff70 0%, #c8e619 100%);
+      color: #12141a;
+      border: 1.5px solid #ffffff;
+      padding: 13px 46px;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(212, 245, 34, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      animation: pulseBtn 1.8s infinite;
+    }
+
+    .verify-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+      transform: skewX(-25deg);
+      animation: btnShine 2.6s infinite;
+    }
+
+    @keyframes btnShine {
+      0% { left: -120%; }
+      35%, 100% { left: 150%; }
+    }
+
+    .verify-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 14px 32px rgba(212, 245, 34, 0.75);
+    }
+
+    .verify-btn:active { transform: scale(0.95); }
+
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(238, 255, 82, 0.65); }
+      50% { box-shadow: 0 0 0 12px rgba(238, 255, 82, 0); }
+    }
+
+    .code-terminal { position: relative; z-index: 2; }
+
+    .code-display {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 18.5px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      background: rgba(8, 10, 18, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.4);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+      margin: 4px 0 12px;
+      word-break: break-all;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #ffffff;
+    }
+
+    .code-masked {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 2px;
+      font-size: 17px;
+    }
+
+    .status-msg { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+    .status-sub { font-size: 12px; opacity: 0.9; }
+
+    /* =========================================
+       ৩. পাসওয়ার্ড পপ-আপ
+    ========================================= */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 18, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-box {
+      width: 100%;
+      max-width: 340px;
+      background: #161925;
+      border: 1px solid #2d334a;
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .pin-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #9b51ff, #6b00e6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin: 0 auto 14px;
+    }
+
+    .pin-box h3 { font-size: 18px; margin-bottom: 6px; }
+    .pin-box p { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #333b56;
+      background: #0f111a;
+      color: #fff;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 6px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .pin-input:focus { border-color: #8400ff; }
+
+    .pin-error {
+      color: #f87171;
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .pin-actions { display: flex; gap: 10px; }
+    .pin-actions button { flex: 1; justify-content: center; }
+
+    /* =========================================
+       ৪. অ্যাডমিন প্যানেল (বাম সাইডবার লেআউট)
+    ========================================= */
+    #admin-view {
+      position: relative;
+      z-index: 10;
+      background: #0f111a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .admin-sidebar {
+      width: 270px;
+      background: #161925;
+      border-right: 1px solid #262b3d;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      padding: 20px 20px;
+      border-bottom: 1px solid #262b3d;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9b51ff, #6b00e6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+    .nav-item:hover { background: #1f2437; color: #fff; }
+    .nav-item.active {
+      background: linear-gradient(135deg, #8400ff, #6b00e6);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(132, 0, 255, 0.35);
+    }
+
+    .sidebar-shortcut-info {
+      margin: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #111420;
+      border: 1px solid #262b3d;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .sidebar-shortcut-info strong {
+      color: #c4b5fd;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid #262b3d;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 66px;
+      background: #161925;
+      border-bottom: 1px solid #262b3d;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .topbar-actions { display: flex; gap: 10px; }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: #8400ff; color: #fff; }
+    .btn-primary:hover { background: #7000d9; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-dark { background: #262b3d; color: #cbd5e1; }
+    .btn-dark:hover { background: #343b54; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: #ef4444; color: #fff; }
+
+    .admin-content {
+      padding: 24px;
+      max-width: 1150px;
+      width: 100%;
+    }
+
+    .panel-card {
+      background: #1a1e2e;
+      border: 1px solid #282e44;
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a78bfa;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #282e44;
+      padding-bottom: 10px;
+    }
+
+    .global-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2e354d;
+      background: #111420;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-control:focus { border-color: #8400ff; }
+
+    .shortcut-preview-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #111420;
+      border: 1px dashed #3b4466;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kbd-badge {
+      background: #8400ff;
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .edit-card-box {
+      background: #131622;
+      border: 1px solid #2a3047;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .edit-card-box.is-hidden {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .edit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #23283b;
+      padding-bottom: 10px;
+    }
+
+    .card-controls { display: flex; align-items: center; gap: 5px; }
+
+    .ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: #22273a;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+    .ctrl-btn:hover { background: #8400ff; color: #fff; }
+    .ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .ctrl-btn.vis-off { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .ctrl-btn.del-btn { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .ctrl-btn.del-btn:hover { background: #ef4444; color: #fff; }
+
+    .badge-num {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1a1e2e;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .color-input-wrap input[type="color"] {
+      width: 30px;
+      height: 22px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .upload-label {
+      display: inline-block;
+      background: #23283d;
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      border: 1px dashed #3f486b;
+    }
+    .upload-label:hover { border-color: #8400ff; color: #fff; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.25s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1050px) { .cards-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 820px) {
+      #admin-view { flex-direction: column; }
+      .admin-sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid #262b3d; }
+      .sidebar-nav { flex-direction: row; flex-wrap: wrap; }
+      .nav-item { width: auto; flex: 1; justify-content: center; }
+    }
+    @media (max-width: 768px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .gift-card { height: 185px; }
+      .header-box h1 { font-size: 28px; }
+    }
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= ১. প্রথম পেজ (ইউজার ভিউ) ================= -->
+  <div id="user-view">
+    <div id="particles-js"></div>
+
+    <div class="user-content">
+      <div class="header-box">
+        <h1 id="u-title">Free Gift Cards</h1>
+        <p id="u-subtitle">Select your favorite gift card below to claim your reward</p>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ================= ২. গর্জিয়াস পপ-আপ মডাল ================= -->
+  <div class="modal-overlay" id="cardModal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-aura"></div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+
+      <div class="stepper">
+        <div class="step-labels">
+          <span>Connecting</span>
+          <span>Generating</span>
+          <span>Completed</span>
+        </div>
+        <div class="step-track">
+          <div class="step-fill" id="stepFill"></div>
+          <div class="step-dots">
+            <div class="step-dot" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+            <div class="step-dot" id="dot3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-hero">
+        <div class="modal-visual-wrap" id="modalVisual"></div>
+        <div class="modal-title" id="modalTitle">Google Play</div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span id="livePillText">Server Online</span>
+        </div>
+      </div>
+
+      <div class="spinner-wrap" id="modalLoading">
+        <i class="fas fa-circle-notch fa-spin"></i>
+        <span id="loadingStatus">Connecting to server...</span>
+      </div>
+
+      <div class="verify-box hidden" id="verifyBox">
+        <div class="verify-text">
+          In order to prevent abuse and make sure that users get the code, we have added Human Verification.
+        </div>
+        <button class="verify-btn" id="verifyBtn" onclick="handleVerifyClick()">
+          <i class="fas fa-shield-alt"></i> VERIFY
+        </button>
+      </div>
+
+      <div class="code-terminal">
+        <div class="code-display" id="codeDisplay"></div>
+        <div class="status-msg" id="statusMsg"></div>
+        <div class="status-sub" id="statusSub"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ৩. পাসওয়ার্ড পপ-আপ ================= -->
+  <div class="pin-overlay hidden" id="pinModal" onclick="if(event.target === this) closePinModal()">
+    <div class="pin-box">
+      <div class="pin-icon"><i class="fas fa-lock"></i></div>
+      <h3>Admin Panel Login</h3>
+      <p>Enter PIN to access the Admin Dashboard</p>
+      <input type="password" class="pin-input" id="pinInput" placeholder="••••" maxlength="10" onkeydown="if(event.key==='Enter') checkPin()">
+      <div class="pin-error" id="pinError"></div>
+      <div class="pin-actions">
+        <button class="btn btn-dark" onclick="closePinModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="checkPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ৪. অ্যাডমিন প্যানেল (বাম সাইডবারসহ) ================= -->
+  <div id="admin-view" class="hidden">
+    <!-- বাম সাইডবার -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fas fa-gift"></i></div>
+        <span>Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="nav-settings" onclick="switchTab('settings')">
+          <i class="fas fa-cog"></i> Page Settings
+        </button>
+        <button class="nav-item" id="nav-cards" onclick="switchTab('cards')">
+          <i class="fas fa-th-large"></i> Edit & Show/Hide
+        </button>
+        <button class="nav-item" id="nav-shortcut" onclick="switchTab('shortcut')">
+          <i class="fas fa-keyboard"></i> Shortcut & PIN
+        </button>
+      </nav>
+
+      <div class="sidebar-shortcut-info">
+        <strong>Active Shortcut</strong>
+        <span id="sidebarShortcutLabel">Shift + B</span> &nbsp;|&nbsp; PIN: <span id="sidebarPinLabel">1234</span>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary" onclick="openUser()">
+          <i class="fas fa-arrow-left"></i> User Page
+        </button>
+        <button class="btn btn-danger" onclick="resetAll()">
+          <i class="fas fa-undo"></i> Reset All
+        </button>
+      </div>
+    </aside>
+
+    <!-- ডান পাশের মেইন কন্টেন্ট -->
+    <main class="admin-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span id="topbarTitle">Page Settings</span>
+          <span class="sync-badge" id="firebaseStatusBadge"><i class="fas fa-cloud"></i> Firebase Connected</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-success" onclick="saveAll(true)">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- ট্যাব ১: পেজ সেটিংস -->
+        <section id="tab-settings" class="panel-card">
+          <div class="panel-title">
+            <span><i class="fas fa-cog"></i> Page Settings</span>
+          </div>
+          <div class="global-grid">
+            <div class="form-group">
+              <label>Page Title</label>
+              <input type="text" class="form-control" id="in-title" oninput="saveAll(false)">
+            </div>
+            <div class="form-group">
+              <label>Page Subtitle</label>
+              <input type="text" class="form-control" id="in-subtitle" oninput="saveAll(false)">
+            </div>
+            <div class="form-group">
+              <label>Page Background Color</label>
+              <input type="color" class="form-control" id="in-bg" style="height:41px; padding:3px;" oninput="saveAll(false)">
+            </div>
+          </div>
+        </section>
+
+        <!-- ট্যাব ২: কার্ড এডিট, পজিশন চেঞ্জ ও শো/হাইড -->
+        <section id="tab-cards" class="panel-card hidden">
+          <div class="panel-title">
+            <span><i class="fas fa-th-large"></i> Edit, Reorder & Show/Hide Cards (<span id="cardCount">18</span>)</span>
+            <button class="btn btn-primary" onclick="addNewCard()">
+              <i class="fas fa-plus"></i> Add New Card
+            </button>
+          </div>
+          <div class="admin-cards-grid" id="adminCardsList"></div>
+        </section>
+
+        <!-- ট্যাব ৩: শর্টকাট ও পিন পরিবর্তন -->
+        <section id="tab-shortcut" class="panel-card hidden">
+          <div class="panel-title">
+            <span><i class="fas fa-keyboard"></i> Admin Shortcut & Security</span>
+          </div>
+          <div class="global-grid">
+            <div class="form-group">
+              <label>Modifier Key</label>
+              <select class="form-control" id="in-mod-key" onchange="saveAll(false)">
+                <option value="Shift">Shift</option>
+                <option value="Ctrl">Ctrl</option>
+                <option value="Alt">Alt</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Shortcut Letter (A–Z)</label>
+              <input type="text" class="form-control" id="in-short-key" maxlength="1" placeholder="B" oninput="this.value=this.value.replace(/[^a-zA-Z]/g,'').toUpperCase(); saveAll(false)">
+            </div>
+            <div class="form-group">
+              <label>Admin PIN / Password</label>
+              <input type="text" class="form-control" id="in-admin-pin" maxlength="10" placeholder="1234" oninput="saveAll(false)">
+            </div>
+          </div>
+
+          <div class="shortcut-preview-box">
+            <div>
+              <div style="font-size:13px; font-weight:600; color:#fff;">Current Admin Panel Shortcut</div>
+              <div style="font-size:12px; color:#94a3b8;">ইউজার পেজে গিয়ে এই শর্টকাট চাপলে অ্যাডমিন প্যানেল লগইন আসবে।</div>
+            </div>
+            <span class="kbd-badge" id="shortcutPreviewBadge">Shift + B</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i class="fas fa-check-circle"></i> Saved successfully!</div>
+
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+  <!-- ================= FIREBASE SDK (REALTIME DATABASE + ANALYTICS) ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBeFKUsnb8Q4ecBFy991vNwpRRf85zFgwQ",
+      authDomain: "cccccccccccccc-b7a97.firebaseapp.com",
+      databaseURL: "https://cccccccccccccc-b7a97-default-rtdb.firebaseio.com",
+      projectId: "cccccccccccccc-b7a97",
+      storageBucket: "cccccccccccccc-b7a97.firebasestorage.app",
+      messagingSenderId: "551912938786",
+      appId: "1:551912938786:web:479b68dd544f30eae0997b",
+      measurementId: "G-MWG5TLDHB4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getDatabase(app);
+    const configRef = ref(db, "giftcards_config");
+
+    let saveDebounce = null;
+
+    // Firebase Realtime Database-এ ডাটা সেভ ফাংশন
+    window.saveToFirebase = function (dataObj, immediate = false) {
+      const badge = document.getElementById("firebaseStatusBadge");
+      if (badge) badge.innerHTML = '<i class="fas fa-sync fa-spin"></i> Syncing...';
+
+      const performSave = () => {
+        set(configRef, dataObj)
+          .then(() => {
+            if (badge) badge.innerHTML = '<i class="fas fa-cloud"></i> Firebase Synced';
+          })
+          .catch((err) => {
+            console.error("Firebase Save Error:", err);
+            if (badge) badge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sync Error';
+          });
+      };
+
+      clearTimeout(saveDebounce);
+      if (immediate) {
+        performSave();
+      } else {
+        saveDebounce = setTimeout(performSave, 400);
+      }
+    };
+
+    // Firebase Realtime Database থেকে লাইভ ডাটা লিসেনার
+    onValue(configRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const remoteData = snapshot.val();
+        if (window.applyRemoteData) {
+          window.applyRemoteData(remoteData);
+        }
+      } else {
+        // ডাটাবেস খালি থাকলে ডিফল্ট ডাটা আপলোড হবে
+        if (window.getAppData) {
+          set(configRef, window.getAppData());
+        }
+      }
+    }, (error) => {
+      console.error("Firebase Read Error:", error);
+    });
+  </script>
+
+  <!-- ================= মেইন অ্যাপ্লিকেশন স্ক্রিপ্ট ================= -->
+  <script>
+    const STORAGE_KEY = 'giftcards_landing_v7';
+
+    const DEFAULT_DATA = {
+      title: 'Free Gift Cards',
+      subtitle: 'Select your favorite gift card below to claim your reward',
+      bgColor: '#e2e5de',
+      shortcutMod: 'Shift',
+      shortcutKey: 'B',
+      adminPin: '1234',
+      cards: [
+        { name: 'PlayStation', bg: '#0070d1', text: '#ffffff', icon: 'fab fa-playstation', url: '', img: '', visible: true },
+        { name: 'PayPal', bg: '#f0f4f8', text: '#003087', icon: 'fab fa-paypal', url: '', img: '', visible: true },
+        { name: 'Bitcoin', bg: '#f7931a', text: '#ffffff', icon: 'fab fa-bitcoin', url: '', img: '', visible: true },
+        { name: 'STEAM', bg: '#2a3342', text: '#ffffff', icon: 'fab fa-steam', url: '', img: '', visible: true },
+        { name: 'iTunes', bg: '#e61a8d', text: '#ffffff', icon: 'fab fa-apple', url: '', img: '', visible: true },
+        { name: 'Clash of Clans', bg: '#e04a26', text: '#ffffff', icon: 'fas fa-shield-alt', url: '', img: '', visible: true },
+        { name: 'Minecraft', bg: '#52b86a', text: '#ffffff', icon: 'fas fa-cube', url: '', img: '', visible: true },
+        { name: 'Google Play', bg: '#197a96', text: '#ffffff', icon: 'fab fa-google-play', url: '', img: '', visible: true },
+        { name: 'League of Legends', bg: '#1b232e', text: '#e8c468', icon: 'fas fa-khanda', url: '', img: '', visible: true },
+        { name: 'Amazon', bg: '#ff9900', text: '#111111', icon: 'fab fa-amazon', url: '', img: '', visible: true },
+        { name: 'XBOX', bg: '#107c10', text: '#ffffff', icon: 'fab fa-xbox', url: '', img: '', visible: true },
+        { name: 'Star Stable', bg: '#f47eb8', text: '#ffffff', icon: 'fas fa-star', url: '', img: '', visible: true },
+        { name: 'EVE Online', bg: '#111318', text: '#ffffff', icon: 'fas fa-space-shuttle', url: '', img: '', visible: true },
+        { name: 'NETFLIX', bg: '#e50914', text: '#ffffff', icon: 'fas fa-film', url: '', img: '', visible: true },
+        { name: 'Apple Store', bg: '#e8dfd5', text: '#333333', icon: 'fab fa-apple', url: '', img: '', visible: true },
+        { name: 'GAP', bg: '#1f2024', text: '#ffffff', icon: 'fas fa-tshirt', url: '', img: '', visible: true },
+        { name: 'eBay', bg: '#f2f2f2', text: '#e53238', icon: 'fab fa-ebay', url: '', img: '', visible: true },
+        { name: 'RuneScape', bg: '#12141a', text: '#d4af37', icon: 'fas fa-dragon', url: '', img: '', visible: true }
+      ]
+    };
+
+    let appData = loadData();
+    let activeCard = null;
+    let modalTimers = [];
+    let scrambleInterval = null;
+
+    window.getAppData = () => appData;
+
+    window.applyRemoteData = function (remoteData) {
+      const cardsArray = Array.isArray(remoteData.cards)
+        ? remoteData.cards
+        : Object.values(remoteData.cards || {});
+
+      appData = {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+        ...remoteData,
+        cards: cardsArray.map(c => ({
+          url: '',
+          img: '',
+          visible: true,
+          ...c
+        }))
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+      if (!document.getElementById('user-view').classList.contains('hidden')) {
+        renderUser();
+      } else {
+        updateShortcutLabels();
+      }
+    };
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        parsed.cards = (parsed.cards || []).map(c => ({ visible: true, url: '', img: '', ...c }));
+        return {
+          shortcutMod: 'Shift',
+          shortcutKey: 'B',
+          adminPin: '1234',
+          ...parsed
+        };
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function syncStorage(immediate = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (window.saveToFirebase) {
+        window.saveToFirebase(appData, immediate);
+      }
+    }
+
+    function initParticles() {
+      if (window.pJSDom && window.pJSDom.length > 0) {
+        window.pJSDom[0].pJS.fn.vendors.destroypJS();
+        window.pJSDom = [];
+      }
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 60, density: { enable: true, value_area: 1000 } },
+          color: { value: "#8400ff" },
+          shape: { type: "polygon", stroke: { width: 0, color: "#000000" }, polygon: { nb_sides: 5 } },
+          opacity: { value: 0.5, random: false },
+          size: { value: 3, random: true },
+          line_linked: { enable: true, distance: 150, color: "#000000", opacity: 0.4, width: 1 },
+          move: { enable: true, speed: 6, direction: "none", random: false, straight: false, out_mode: "out", bounce: false }
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: { onhover: { enable: false }, onclick: { enable: false }, resize: true }
+        },
+        retina_detect: true
+      });
+    }
+
+    /* ================= সাইডবার ট্যাব সুইচিং ================= */
+    function switchTab(tabName) {
+      ['settings', 'cards', 'shortcut'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`nav-${t}`).classList.remove('active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.getElementById(`nav-${tabName}`).classList.add('active');
+
+      const titles = {
+        settings: 'Page Settings',
+        cards: 'Edit & Show/Hide Cards',
+        shortcut: 'Shortcut & Security'
+      };
+      document.getElementById('topbarTitle').textContent = titles[tabName];
+    }
+
+    /* ================= ডাইনামিক শর্টকাট ও পাসওয়ার্ড লজিক ================= */
+    function openPinModal() {
+      closeModal();
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function checkPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      const currentPin = appData.adminPin || '1234';
+      if (val === currentPin) {
+        closePinModal();
+        openAdmin();
+      } else {
+        document.getElementById('pinError').textContent = 'Wrong PIN! Try again.';
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinInput').focus();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName.toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      const mod = appData.shortcutMod || 'Shift';
+      const key = (appData.shortcutKey || 'B').toLowerCase();
+
+      const modMatch =
+        (mod === 'Shift' && e.shiftKey && !e.ctrlKey && !e.altKey) ||
+        (mod === 'Ctrl' && e.ctrlKey && !e.shiftKey && !e.altKey) ||
+        (mod === 'Alt' && e.altKey && !e.ctrlKey && !e.shiftKey);
+
+      if (!isTyping && modMatch && e.key.toLowerCase() === key) {
+        e.preventDefault();
+        if (document.getElementById('admin-view').classList.contains('hidden')) {
+          openPinModal();
+        }
+      }
+
+      if (e.key === 'Escape') {
+        closeModal();
+        closePinModal();
+      }
+    });
+
+    /* ================= পপ-আপ জেনারেটর লজিক ================= */
+    function randomBlock(len) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function clearModalTimers() {
+      modalTimers.forEach(t => clearTimeout(t));
+      modalTimers = [];
+      if (scrambleInterval) {
+        clearInterval(scrambleInterval);
+        scrambleInterval = null;
+      }
+    }
+
+    function openCardModal(card) {
+      clearModalTimers();
+      activeCard = card;
+
+      const modal = document.getElementById('cardModal');
+      const modalCard = document.getElementById('modalCard');
+      modalCard.style.background = `linear-gradient(155deg, ${card.bg} 0%, ${card.bg}e6 60%, ${card.bg}cc 100%)`;
+      modalCard.style.color = card.text;
+
+      const visualEl = document.getElementById('modalVisual');
+      visualEl.innerHTML = card.img
+        ? `<img src="${card.img}" alt="${card.name}">`
+        : `<i class="${card.icon}"></i>`;
+
+      document.getElementById('modalTitle').textContent = card.name;
+      document.getElementById('livePillText').textContent = 'Connecting...';
+
+      const stepFill = document.getElementById('stepFill');
+      const dot1 = document.getElementById('dot1');
+      const dot2 = document.getElementById('dot2');
+      const dot3 = document.getElementById('dot3');
+      const loadingEl = document.getElementById('modalLoading');
+      const loadingStatus = document.getElementById('loadingStatus');
+      const verifyBox = document.getElementById('verifyBox');
+      const codeDisplay = document.getElementById('codeDisplay');
+      const statusMsg = document.getElementById('statusMsg');
+      const statusSub = document.getElementById('statusSub');
+
+      stepFill.style.width = '0%';
+      dot1.classList.add('active');
+      dot2.classList.remove('active');
+      dot3.classList.remove('active');
+
+      loadingEl.classList.remove('hidden');
+      verifyBox.classList.add('hidden');
+      loadingStatus.textContent = `Connecting to ${card.name} server...`;
+      codeDisplay.innerHTML = `<span style="opacity:0.65;">INITIALIZING...</span>`;
+      statusMsg.textContent = '';
+      statusSub.textContent = '';
+
+      modal.classList.add('open');
+
+      modalTimers.push(setTimeout(() => {
+        stepFill.style.width = '50%';
+        dot2.classList.add('active');
+        document.getElementById('livePillText').textContent = 'Generating Code';
+        loadingStatus.textContent = `Generating ${card.name} Gift Card Code...`;
+
+        scrambleInterval = setInterval(() => {
+          codeDisplay.textContent = `${randomBlock(5)}-${randomBlock(6)}-${randomBlock(6)}-${randomBlock(5)}`;
+        }, 70);
+      }, 1350));
+
+      modalTimers.push(setTimeout(() => {
+        if (scrambleInterval) {
+          clearInterval(scrambleInterval);
+          scrambleInterval = null;
+        }
+        stepFill.style.width = '100%';
+        dot3.classList.add('active');
+        document.getElementById('livePillText').textContent = 'Code Ready';
+        loadingEl.classList.add('hidden');
+        verifyBox.classList.remove('hidden');
+
+        const finalPart = `${randomBlock(5)}-${randomBlock(6)}-${randomBlock(6)}-`;
+        codeDisplay.innerHTML = `<i class="fas fa-lock" style="font-size:15px; opacity:0.8;"></i> <span>${finalPart}<span class="code-masked">XXXXX</span></span>`;
+        statusMsg.textContent = 'Success!';
+        statusSub.textContent = 'Click Verify to unlock your full code';
+      }, 3700));
+    }
+
+    function closeModal() {
+      clearModalTimers();
+      document.getElementById('cardModal').classList.remove('open');
+    }
+
+    function handleVerifyClick() {
+      if (activeCard && activeCard.url && activeCard.url.trim() !== '') {
+        window.open(activeCard.url, '_blank');
+      } else {
+        showToast(`"${activeCard ? activeCard.name : 'Card'}" এর কোনো লিংক দেওয়া নেই! ${appData.shortcutMod} + ${appData.shortcutKey} চেপে অ্যাডমিন প্যানেল থেকে লিংক দিন।`);
+      }
+    }
+
+    /* ================= পেজ নেভিগেশন ================= */
+    function openAdmin() {
+      closeModal();
+      document.getElementById('user-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      renderAdmin();
+      window.scrollTo(0, 0);
+    }
+
+    function openUser() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('user-view').classList.remove('hidden');
+      renderUser();
+      initParticles();
+      window.scrollTo(0, 0);
+    }
+
+    /* ================= রেন্ডারিং ================= */
+    function renderUser() {
+      document.getElementById('doc-title').textContent = appData.title;
+      document.getElementById('u-title').textContent = appData.title;
+      document.getElementById('u-subtitle').textContent = appData.subtitle;
+      document.getElementById('user-view').style.background = appData.bgColor;
+      document.body.style.background = appData.bgColor;
+      document.documentElement.style.setProperty('--slot-bg', appData.bgColor);
+
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+
+      appData.cards.forEach((card) => {
+        if (card.visible === false) return;
+
+        const el = document.createElement('div');
+        el.className = 'gift-card';
+        el.style.background = card.bg;
+        el.style.color = card.text;
+        el.style.setProperty('--card-glow', card.bg + '88');
+
+        const visual = card.img
+          ? `<img src="${card.img}" alt="${card.name}" class="card-custom-img">`
+          : `<i class="${card.icon} card-icon"></i>`;
+
+        el.innerHTML = `${visual}<div class="card-name">${card.name}</div>`;
+
+        el.onclick = () => {
+          el.classList.remove('clicked');
+          void el.offsetWidth;
+          el.classList.add('clicked');
+          setTimeout(() => openCardModal(card), 200);
+        };
+
+        grid.appendChild(el);
+      });
+    }
+
+    function updateShortcutLabels() {
+      const label = `${appData.shortcutMod} + ${appData.shortcutKey}`;
+      document.getElementById('sidebarShortcutLabel').textContent = label;
+      document.getElementById('shortcutPreviewBadge').textContent = label;
+      document.getElementById('sidebarPinLabel').textContent = appData.adminPin;
+    }
+
+    function renderAdmin() {
+      document.getElementById('in-title').value = appData.title;
+      document.getElementById('in-subtitle').value = appData.subtitle;
+      document.getElementById('in-bg').value = appData.bgColor;
+      document.getElementById('in-mod-key').value = appData.shortcutMod || 'Shift';
+      document.getElementById('in-short-key').value = appData.shortcutKey || 'B';
+      document.getElementById('in-admin-pin').value = appData.adminPin || '1234';
+      document.getElementById('cardCount').textContent = appData.cards.length;
+      updateShortcutLabels();
+
+      const list = document.getElementById('adminCardsList');
+      list.innerHTML = '';
+
+      appData.cards.forEach((card, i) => {
+        const isVis = card.visible !== false;
+        const box = document.createElement('div');
+        box.className = `edit-card-box ${isVis ? '' : 'is-hidden'}`;
+        box.innerHTML = `
+          <div class="edit-card-head">
+            <span class="badge-num" style="background:${card.bg}; color:${card.text};">#${i + 1} ${card.name}</span>
+            <div class="card-controls">
+              <button class="ctrl-btn" title="Move Up" onclick="moveCard(${i}, -1)" ${i === 0 ? 'disabled' : ''}>
+                <i class="fas fa-arrow-up"></i>
+              </button>
+              <button class="ctrl-btn" title="Move Down" onclick="moveCard(${i}, 1)" ${i === appData.cards.length - 1 ? 'disabled' : ''}>
+                <i class="fas fa-arrow-down"></i>
+              </button>
+              <button class="ctrl-btn ${isVis ? '' : 'vis-off'}" title="${isVis ? 'Hide Card' : 'Show Card'}" onclick="toggleCardVisibility(${i})">
+                <i class="fas ${isVis ? 'fa-eye' : 'fa-eye-slash'}"></i>
+              </button>
+              <button class="ctrl-btn del-btn" title="Delete Card" onclick="deleteCard(${i})">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Card Name ${isVis ? '' : '<span style="color:#fbbf24;">(Hidden)</span>'}</label>
+            <input type="text" class="form-control" value="${card.name}" oninput="updateCard(${i}, 'name', this.value)">
+          </div>
+          <div class="form-group">
+            <label>Verify Button Offer Link (URL)</label>
+            <input type="url" class="form-control" placeholder="https://your-offer-link.com" value="${card.url || ''}" oninput="updateCard(${i}, 'url', this.value)">
+          </div>
+          <div class="color-row">
+            <div class="color-input-wrap">
+              <span>Card Color</span>
+              <input type="color" value="${card.bg}" oninput="updateCard(${i}, 'bg', this.value)">
+            </div>
+            <div class="color-input-wrap">
+              <span>Text Color</span>
+              <input type="color" value="${card.text}" oninput="updateCard(${i}, 'text', this.value)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Icon Class (FontAwesome) or Upload Image</label>
+            <input type="text" class="form-control" value="${card.icon}" oninput="updateCard(${i}, 'icon', this.value)" style="margin-bottom:6px;">
+            <label class="upload-label" style="display:block;">
+              <i class="fas fa-image"></i> ${card.img ? 'Change Uploaded Image' : 'Upload Custom Image'}
+              <input type="file" accept="image/*" style="display:none" onchange="uploadCardImg(${i}, event)">
+            </label>
+            ${card.img ? `<button class="btn btn-danger" style="width:100%; justify-content:center; margin-top:6px; padding:5px; font-size:11px;" onclick="clearCardImg(${i})">Remove Image</button>` : ''}
+          </div>
+        `;
+        list.appendChild(box);
+      });
+    }
+
+    function moveCard(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= appData.cards.length) return;
+      const temp = appData.cards[index];
+      appData.cards[index] = appData.cards[target];
+      appData.cards[target] = temp;
+      saveAll(false);
+      renderAdmin();
+    }
+
+    function toggleCardVisibility(index) {
+      appData.cards[index].visible = appData.cards[index].visible === false ? true : false;
+      saveAll(false);
+      renderAdmin();
+    }
+
+    function updateCard(index, key, value) {
+      appData.cards[index][key] = value;
+      syncStorage(false);
+    }
+
+    function uploadCardImg(index, e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        appData.cards[index].img = ev.target.result;
+        saveAll(true);
+        renderAdmin();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCardImg(index) {
+      appData.cards[index].img = '';
+      saveAll(true);
+      renderAdmin();
+    }
+
+    function addNewCard() {
+      appData.cards.push({
+        name: 'New Gift Card',
+        bg: '#8400ff',
+        text: '#ffffff',
+        icon: 'fas fa-gift',
+        url: '',
+        img: '',
+        visible: true
+      });
+      saveAll(true);
+      renderAdmin();
+      showToast('New card added & synced!');
+    }
+
+    function deleteCard(index) {
+      if (confirm(`"${appData.cards[index].name}" কার্ডটি ডিলিট করতে চান?`)) {
+        appData.cards.splice(index, 1);
+        saveAll(true);
+        renderAdmin();
+      }
+    }
+
+    function saveAll(notify) {
+      appData.title = document.getElementById('in-title').value;
+      appData.subtitle = document.getElementById('in-subtitle').value;
+      appData.bgColor = document.getElementById('in-bg').value;
+      appData.shortcutMod = document.getElementById('in-mod-key').value || 'Shift';
+      appData.shortcutKey = (document.getElementById('in-short-key').value || 'B').toUpperCase();
+      appData.adminPin = document.getElementById('in-admin-pin').value.trim() || '1234';
+      updateShortcutLabels();
+      syncStorage(notify);
+      if (notify) showToast('Saved to Firebase!');
+    }
+
+    function resetAll() {
+      if (confirm('সব কার্ড এবং সেটিংস রিসেট করতে চান?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        syncStorage(true);
+        renderAdmin();
+        showToast('Reset & synced to Firebase!');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderUser();
+      initParticles();
+    });
+  </script>
+</body>
+</html>
